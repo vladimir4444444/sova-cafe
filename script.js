@@ -139,5 +139,13 @@ document.querySelectorAll("[data-lang]").forEach((button) => {
 let savedLang = null;
 try { savedLang = localStorage.getItem("lang"); } catch { /* память браузера отключена */ }
 
-setLanguage(Object.hasOwn(texts, savedLang ?? "") ? savedLang : "ru");
+// Язык для нового посетителя: берём первые две буквы языка браузера ("ko-KR" → "ko").
+// Если такого перевода нет, показываем английский.
+function pickLanguage(browserLang) {
+  const short = (browserLang || "").slice(0, 2).toLowerCase();
+  return Object.hasOwn(texts, short) ? short : "en";
+}
+
+// Сначала смотрим, выбирал ли человек язык кнопкой. Если нет, решает браузер.
+setLanguage(Object.hasOwn(texts, savedLang ?? "") ? savedLang : pickLanguage(navigator.language));
 setInterval(showStatus, 60000); // раз в минуту проверяем время
